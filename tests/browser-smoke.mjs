@@ -215,8 +215,15 @@ await new Promise(resolve => setTimeout(resolve, 400));
 const blog = await evaluate(fresh.sessionId, layoutScript());
 await shot(fresh.sessionId, 'after-blog-anchor-390');
 record('blog-anchor', { opacity: blog.blogOpacity, parentOpacity: blog.blogParentOpacity, top: blog.blogTop, text: blog.blogText });
-if (blog.blogOpacity !== '1' || blog.blogParentOpacity !== '1' || blog.blogTop < 0 || blog.blogTop > 844 || !String(blog.blogText).includes('Cloudflare')) {
+if (blog.blogOpacity !== '1' || blog.blogParentOpacity !== '1' || blog.blogTop < 0 || blog.blogTop > 844 || !String(blog.blogText).includes('ChatGPT')) {
   throw new Error('blog anchor hidden');
+}
+await evaluate(fresh.sessionId, `document.getElementById('projects').scrollIntoView({behavior:'auto', block:'start'})`);
+await new Promise(resolve => setTimeout(resolve, 300));
+await shot(fresh.sessionId, 'projects-390');
+const mobileProjects = await evaluate(fresh.sessionId, `(() => document.body.innerText)()`);
+if (!mobileProjects.includes('Mercury AI Bench') || !mobileProjects.includes('Lexa Learning') || !mobileProjects.includes('v0.15.0') || !mobileProjects.includes('76+')) {
+  throw new Error('mobile projects content missing');
 }
 
 await evaluate(fresh.sessionId, `document.getElementById('lang-tr').click()`);
@@ -263,6 +270,16 @@ const nav = await evaluate(desktop.sessionId, layoutScript());
 await shot(desktop.sessionId, 'after-desktop-1280-banner');
 record('desktop-1280', { overflow: nav.overflow, projectsOverlap: nav.projectsOverlap, contactOverlap: nav.contactOverlap, analytics: desktop.analytics.filter(isAnalytics) });
 if (nav.overflow || nav.projectsOverlap || nav.contactOverlap || desktop.analytics.some(isAnalytics)) throw new Error('1280 layout failed');
+await evaluate(desktop.sessionId, `document.getElementById('projects').scrollIntoView({behavior:'auto', block:'start'})`);
+await new Promise(resolve => setTimeout(resolve, 250));
+await shot(desktop.sessionId, 'projects-1280');
+await evaluate(desktop.sessionId, `document.getElementById('blog').scrollIntoView({behavior:'auto', block:'start'})`);
+await new Promise(resolve => setTimeout(resolve, 250));
+await shot(desktop.sessionId, 'blog-1280');
+const desktopText = await evaluate(desktop.sessionId, `(() => document.body.innerText)()`);
+for (const needle of ['Mercury AI Bench', 'Lexa Learning', 'mercury-ai-analysis', 'cucumber-playwright', 'Mercury Load Test', 'December 2026 Appium contributions', 'v1.9.1', 'View All 76+ Repositories', 'ChatGPT']) {
+  if (!desktopText.includes(needle)) throw new Error(`1280 missing ${needle}`);
+}
 await desktop.close();
 
 const wide = await openPage();
@@ -273,6 +290,12 @@ const wideLayout = await evaluate(wide.sessionId, layoutScript());
 await shot(wide.sessionId, 'after-desktop-1440-banner');
 record('desktop-1440', { overflow: wideLayout.overflow, projectsOverlap: wideLayout.projectsOverlap, analytics: wide.analytics.filter(isAnalytics) });
 if (wideLayout.overflow || wideLayout.projectsOverlap || wide.analytics.some(isAnalytics)) throw new Error('1440 layout failed');
+await evaluate(wide.sessionId, `document.getElementById('projects').scrollIntoView({behavior:'auto', block:'start'})`);
+await new Promise(resolve => setTimeout(resolve, 250));
+await shot(wide.sessionId, 'projects-1440');
+await evaluate(wide.sessionId, `document.getElementById('oss-contributions').scrollIntoView({behavior:'auto', block:'start'})`);
+await new Promise(resolve => setTimeout(resolve, 250));
+await shot(wide.sessionId, 'contributions-1440');
 await evaluate(wide.sessionId, `document.getElementById('cookie-accept').click()`);
 await new Promise(resolve => setTimeout(resolve, 700));
 const acceptedUrls = wide.analytics.filter(isAnalytics);
